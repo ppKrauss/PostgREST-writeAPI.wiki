@@ -29,7 +29,7 @@ $$ LANGUAGE SQL IMMUTABLE STRICT;
 
 CREATE FUNCTION mult_them(param json) RETURNS int AS $$
   SELECT (param->>'x')::int * (param->>'y')::int
-$$ LANGUAGE SQL;
+$$ LANGUAGE SQL IMMUTABLE STRICT;
 ```
 
 Test by SQL: 
@@ -60,4 +60,5 @@ Use `-i` to see headers.
 5. `curl "http://localhost:3000/rpc/add_them_json?a=1&b=2"` returns ERROR 42883.
 6. `curl -H "Content-Type: application/json" --request POST --data '{"a": 1, "b": 2}' http://localhost:3000/rpc/add_them_json"` returns ERROR 42883.
 7. `curl "http://localhost:3000/rpc/add_them_jsonb?a=1&b=2"` returns ERROR 42883.
-8. error?  `curl -H "Content-Type: application/json" --request POST --data '{"x":2,"y":3}' "http://localhost:3000/rpc/mult_them"`
+8. error  `curl -H "Content-Type: application/json" --request POST --data '{"x":2,"y":3}' "http://localhost:3000/rpc/mult_them"`
+9. success!  `curl -H "Content-Type: application/json" -H "Prefer: params=single-object" --request POST --data '{"x":2,"y":3}' "http://localhost:3000/rpc/mult_them"`  returns 6!
